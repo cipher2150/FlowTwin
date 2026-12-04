@@ -3,7 +3,7 @@
 Usage:  python scripts/generate_sample_data.py
 
 Writes into data/:
-  purchase_to_pay.csv / .xes, purchase_to_pay_open_cases.csv,
+  purchase_to_pay.csv / .xes,
   order_to_cash.csv, invoice_processing.csv, reference_models/*.json
 
 Every pattern (bottlenecks, rework, violations, seasonality, slow vendors/regions)
@@ -262,15 +262,6 @@ def add_dirty_rows(rng: np.random.Generator, df: pd.DataFrame, n_missing: int, n
     return pd.concat([df, dupes]).sort_values("timestamp", kind="stable").reset_index(drop=True)
 
 
-def open_cases(rng: np.random.Generator, n: int) -> pd.DataFrame:
-    """In-flight P2P cases: full traces cut at a random point before the end activity."""
-    df = build_log(rng, p2p_case, n, "PO", start="2025-01-02", end="2025-02-14", first_id=900001)
-    keep = []
-    for _, case in df.groupby("case_id", sort=False):
-        keep.append(case.iloc[: rng.integers(1, len(case))])
-    return pd.concat(keep).sort_values("timestamp", kind="stable").reset_index(drop=True)
-
-
 def write_xes(df: pd.DataFrame, path: Path) -> None:
     import pm4py  # imported lazily: slow import, only needed here
 
@@ -329,7 +320,6 @@ def main() -> None:
     p2p = build_log(rng, p2p_case, 2000, "PO")
     add_dirty_rows(rng, p2p, 25, 15).to_csv(DATA_DIR / "purchase_to_pay.csv", index=False)
     write_xes(p2p, DATA_DIR / "purchase_to_pay.xes")
-    open_cases(rng, 200).to_csv(DATA_DIR / "purchase_to_pay_open_cases.csv", index=False)
     o2c = build_log(rng, o2c_case, 1500, "SO", first_id=500001)
     add_dirty_rows(rng, o2c, 15, 10).to_csv(DATA_DIR / "order_to_cash.csv", index=False)
     inv = build_log(rng, invoice_case, 1000, "INV", first_id=700001)

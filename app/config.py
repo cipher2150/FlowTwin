@@ -16,7 +16,6 @@ class Settings(BaseSettings):
     # Set true behind HTTPS when the app is embedded in an iframe (e.g. the Hugging Face Spaces page).
     cookie_secure: bool = False
     data_dir: Path = BASE_DIR / "data"
-    models_dir: Path = BASE_DIR / "models"
     temp_root: Path = Path(tempfile.gettempdir()) / "flowtwin"
 
 
@@ -27,15 +26,12 @@ SAMPLES: dict[str, dict] = {
     "purchase_to_pay": {
         "title": "Purchase-to-Pay",
         "file": "purchase_to_pay.csv",
-        "open_cases": "purchase_to_pay_open_cases.csv",
         "description": "2,000 purchase orders: approval bottleneck, price rework, maverick buying.",
     },
     "purchase_to_pay_xes": {
         "title": "Purchase-to-Pay (XES)",
         "file": "purchase_to_pay.xes",
         "reference": "purchase_to_pay",
-        "model": "purchase_to_pay",
-        "open_cases": "purchase_to_pay_open_cases.csv",
         "description": "Same P2P log in the IEEE XES standard format.",
     },
     "order_to_cash": {

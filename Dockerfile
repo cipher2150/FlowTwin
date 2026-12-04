@@ -5,12 +5,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PORT=7860
 
-# graphviz: process map SVGs · pango/harfbuzz: WeasyPrint PDFs · libgomp1: XGBoost · fonts-inter: report font
+# graphviz: process map SVGs · pango/harfbuzz: WeasyPrint PDFs · fonts-inter: report font
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        graphviz libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 libgomp1 fonts-inter \
+        graphviz libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-inter \
     && rm -rf /var/lib/apt/lists/*
 
-# Hugging Face Spaces runs containers as uid 1000
 RUN useradd --create-home --uid 1000 app
 WORKDIR /home/app/flowtwin
 

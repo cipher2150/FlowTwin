@@ -191,7 +191,7 @@ def sla_summary(cases: pd.DataFrame) -> dict | None:
         f"{fmt_pct(share)} of cases ({len(late):,}) missed their SLA. Late cases finished "
         f"{fmt_days(overrun)} after the deadline on average.",
         share, "risk" if share > 0.15 else "warning",
-        "Use the Predictions tab to flag at-risk open cases early and act before the deadline.")
+        "Track cases against their SLA daily and escalate those still open close to the deadline.")
 
 
 def happy_path(vtable: pd.DataFrame) -> dict | None:

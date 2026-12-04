@@ -1,4 +1,3 @@
-# Pinned to versions that also run on Python 3.10 (the Hugging Face Gradio Space image)
 # Web
 fastapi==0.162.5
 uvicorn[standard]==0.54.0
@@ -8,15 +7,12 @@ pydantic-settings==2.15.0
 cachetools==7.3.6
 # FastAPI's telemetry calls the pre-1.46 opentelemetry logs API
 opentelemetry-api==1.45.3
-# Data, process mining, ML, simulation
+# Data, process mining, simulation
 pandas==2.3.3
 numpy==2.2.6
 duckdb==1.5.6
 pm4py==2.7.23.7
 graphviz==0.21
-scikit-learn==1.7.2
-xgboost==3.2.0
-joblib==1.6.0
 simpy==4.1.2
 plotly==7.2.0
 # Report

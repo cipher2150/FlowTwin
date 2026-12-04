@@ -1,7 +1,7 @@
 [project]
 name = "flowtwin"
 version = "1.0.0"
-description = "Self-service mini digital process twin: process mining, conformance, SLA prediction and what-if simulation"
+description = "Self-service mini digital process twin: process mining, conformance and what-if simulation"
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]

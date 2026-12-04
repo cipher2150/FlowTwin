@@ -20,13 +20,12 @@ from app import analysis, charts
 from app.config import BASE_DIR, SAMPLES, settings
 from app.services import kpis, loader, report, simulation, variants
 from app.services.insights import fmt_days, fmt_inr, fmt_pct
-from app.services.prediction import ModelError
 from app.session import Session, cleanup_loop, get_session, new_session, set_cookie, sweep
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("flowtwin")
 TABS = {"overview": "Overview", "map": "Process Map", "variants": "Variants & Bottlenecks",
-        "conformance": "Conformance", "predictions": "Predictions", "simulator": "What-If Simulator",
+        "conformance": "Conformance", "simulator": "What-If Simulator",
         "report": "Report"}
 PLOTLY_JS = Path(plotly.__file__).parent / "package_data" / "plotly.min.js"
 
@@ -252,18 +251,6 @@ def conformance_tab(s: Session) -> dict:
                         "repeat or reorder steps, as listed below.")}
 
 
-def predictions_tab(s: Session) -> dict:
-    _, _, source_note = analysis.split(s)
-    try:
-        model = analysis.model(s)
-    except ModelError as exc:
-        return {"error": str(exc)}
-    scores = analysis.scores(s)
-    counts = scores["level"].value_counts().to_dict() if scores is not None else {}
-    return {"model": model, "scores": scores, "counts": counts, "source_note": source_note,
-            "pretrained": model.get("source") != "this log"}
-
-
 def simulator_tab(s: Session) -> dict:
     p = analysis.sim_params(s)
     acts = sorted(p.durations, key=lambda a: -len(p.durations[a]))
@@ -277,7 +264,7 @@ def report_tab(s: Session) -> dict:
 
 
 TAB_BUILDERS = {"overview": overview_tab, "map": map_tab, "variants": variants_tab, "conformance": conformance_tab,
-                "predictions": predictions_tab, "simulator": simulator_tab, "report": report_tab}
+                "simulator": simulator_tab, "report": report_tab}
 
 
 # ---------------------------------------------------------------- interactions
@@ -301,18 +288,6 @@ def case_timeline(request: Request, case_id: str):
     return page(request, "partials/case_timeline.html", case_id=case_id, case=case, rules=rules,
                 events=[{"activity": e.activity, "timestamp": e.timestamp, "resource": e.resource, "gap": g}
                         for e, g in zip(events.itertuples(), gaps, strict=True)])
-
-
-@app.post("/predictions/train", response_class=HTMLResponse)
-def retrain(request: Request):
-    s = loaded_session(request)
-    if not s:
-        return expired(request)
-    try:
-        analysis.train(s)
-    except ModelError as exc:
-        return toast(page(request, "partials/alert.html", message=str(exc)), str(exc), "error")
-    return toast(page(request, "tabs/predictions.html", **predictions_tab(s)), "Model retrained on this log.")
 
 
 @app.post("/simulate", response_class=HTMLResponse)

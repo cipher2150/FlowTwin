@@ -1,31 +1,19 @@
----
-title: FlowTwin
-emoji: 🔁
-colorFrom: green
-colorTo: gray
-sdk: gradio
-sdk_version: 6.33.0
-app_file: space.py
-pinned: false
----
-
 # FlowTwin: a self-service mini Digital Process Twin
 
-**Upload a process event log and get the real process map, where time is lost, where the rules are broken, which open cases will miss their SLA, and what happens if you change something. Everything is explained in plain business language.**
+**Upload a process event log and get the real process map, where time is lost, where the rules are broken, and what happens if you change something. Everything is explained in plain business language.**
 
-FlowTwin is a FastAPI web app for procurement, order-to-cash and finance teams. It combines process mining (pm4py), SQL analytics (DuckDB in-memory), machine learning (XGBoost with SHAP explanations) and discrete-event simulation (SimPy). It uses no database and keeps nothing: each upload lives in memory for 30 minutes and is then deleted.
+FlowTwin is a FastAPI web app for procurement, order-to-cash and finance teams. It combines process mining (pm4py), SQL analytics (DuckDB in-memory) and discrete-event simulation (SimPy). It uses no database and keeps nothing: each upload lives in memory for 30 minutes and is then deleted.
 
 ---
 
 ## The problem
 
-Every ERP records *what happened* to each purchase order, sales order or invoice: which step, when and by whom. Teams still argue from gut feeling about why things are slow. Process-mining suites that answer this cost six figures and take months to roll out. FlowTwin answers the same five questions in a minute from a CSV export:
+Every ERP records *what happened* to each purchase order, sales order or invoice: which step, when and by whom. Teams still argue from gut feeling about why things are slow. Process-mining suites that answer this cost six figures and take months to roll out. FlowTwin answers the same four questions in a minute from a CSV export:
 
 1. **What does the process really look like?** Process discovery
 2. **Where is time lost?** Bottlenecks, rework loops, slow variants, slow people, vendors and regions
 3. **Where are the rules broken?** Conformance checking against the ideal process and business rules
-4. **Which open cases will breach their SLA?** Predictive ML, with a reason for every prediction
-5. **What if we change something?** A what-if simulation (the "digital twin")
+4. **What if we change something?** A what-if simulation (the "digital twin")
 
 …plus a **downloadable executive report** (PDF or HTML) that states every finding in time, money and % of cases affected.
 
@@ -47,7 +35,6 @@ Every ERP records *what happened* to each purchase order, sales order or invoice
 | **Process map** | Graphviz SVG with zoom and pan, frequency or average-duration labels, a variant-coverage slider, and the top 3 bottleneck hand-offs in red |
 | **Variants & bottlenecks** | Variant table (share, average duration, breach rate), waiting time per hand-off, rework loops, and resource, department, vendor and region performance |
 | **Conformance** | Fitness gauge (Inductive Miner reference model and token-based replay), deviation types, business-rule violations, and a timeline for each case on click |
-| **Predictions** | XGBoost breach classifier and remaining-time regressor (AUC, F1, MAE), open cases ranked by risk with colour badges, and SHAP reasons in plain English, e.g. *"High risk because: already open 33.2 days, vendor V-104, order value ₹1.8L."* |
 | **What-if simulator** | A SimPy model learned from the log. Change the team size per step, remove or automate a step, or change the volume, and see baseline vs scenario (cycle time, throughput, waiting time, utilisation) |
 | **Report** | One-click PDF (WeasyPrint) or HTML with KPIs, process map, ranked insights, recommendations, top variants and compliance |
 
@@ -66,7 +53,6 @@ flowchart LR
     A --> D["discovery<br/>DFG → Graphviz SVG"]
     A --> V["variants<br/>rework · bottlenecks · resources"]
     A --> C["conformance<br/>pm4py Inductive Miner + token replay · rules"]
-    A --> P["prediction<br/>XGBoost + TreeSHAP"]
     A --> M["simulation<br/>SimPy twin"]
     A --> I["insights<br/>numbers → sentences"]
     R --> RP["report<br/>Jinja → HTML → WeasyPrint PDF"]
@@ -82,17 +68,14 @@ FlowTwin/
 │   ├── session.py       # cookie session ID, TTL cache, temp folders, sweep
 │   ├── charts.py        # Plotly figures in one theme (server-side)
 │   ├── services/        # loader, kpis, discovery, variants, conformance,
-│   │                    # prediction, simulation, insights, report
+│   │                    # simulation, insights, report
 │   ├── templates/       # Jinja2: pages, dashboard tabs, partials, report
 │   └── static/          # logo, ~110 lines of JS (rendering only) and CSS
 ├── data/                # synthetic sample logs + reference models (see data/README.md)
-├── models/              # pre-trained demo models (.joblib)
-├── scripts/             # generate_sample_data.py, train_demo_models.py
-├── tests/               # pytest: loader, KPIs, discovery, conformance, prediction, simulation, app
+├── scripts/             # generate_sample_data.py
+├── tests/               # pytest: loader, KPIs, discovery, conformance, simulation, app
 ├── docs/                # README images
 ├── Dockerfile
-├── space.py             # Hugging Face Space entry point (Gradio SDK runtime)
-├── packages.txt         # system packages the Space installs
 └── requirements.txt
 ```
 
@@ -107,7 +90,7 @@ FlowTwin/
 
 ## Event log format
 
-One row per event. Required: **case ID**, **activity**, **timestamp**. Optional: **resource**. Any other column that is constant within a case (department, vendor, region, order value…) is picked up automatically as a case attribute. It is then used in the segment analysis, the insights and as a model feature. A numeric `sla_days` column sets the SLA per case. Without one, the SLA is the 80th-percentile cycle time, and the app says so.
+One row per event. Required: **case ID**, **activity**, **timestamp**. Optional: **resource**. Any other column that is constant within a case (department, vendor, region, order value…) is picked up automatically as a case attribute. It is then used in the segment analysis and the insights. A numeric `sla_days` column sets the SLA per case. Without one, the SLA is the 80th-percentile cycle time, and the app says so.
 
 For conformance, the bundled samples come with a reference model in `data/reference_models/`. For an uploaded log, the most common path is used as the reference and the app says so.
 
@@ -126,10 +109,9 @@ uvicorn app.main:app --reload            # http://localhost:8000
 On Apple Silicon, WeasyPrint may need `export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib` to find Pango. If PDF export isn't available, the app still offers the HTML report.
 
 ```bash
-pytest -q          # 32 tests on the sample data
+pytest -q          # tests on the sample data
 ruff check .
 python scripts/generate_sample_data.py   # regenerate data/ (seed 42)
-python scripts/train_demo_models.py      # retrain models/ from data/
 ```
 
 ### Docker
@@ -149,26 +131,20 @@ docker run -e PORT=8000 -p 8000:8000 flowtwin       # PORT is respected
 | `CLEANUP_INTERVAL_SECONDS` | `60` | How often expired sessions and folders are deleted |
 | `MAX_UPLOAD_MB` | `50` | Upload size limit |
 | `MAX_SESSIONS` | `200` | Concurrent sessions kept in memory (oldest evicted first) |
-| `COOKIE_SECURE` | `false` | Set `true` behind HTTPS when embedded in an iframe (sends `SameSite=None; Secure`) |
+| `COOKIE_SECURE` | `false` | Set `true` only if the app is embedded in an iframe on another site (sends `SameSite=None; Secure`) |
 
-## Deploy
+## Deploy on Render
 
-### Hugging Face Spaces (free, Gradio SDK)
+Render builds the `Dockerfile` (Graphviz and the PDF libraries are installed there) and sets `PORT` itself.
 
-The Space uses the free **Gradio** SDK only as a Python runtime. It runs `space.py`, which starts FlowTwin's FastAPI app on port 7860, and installs the system packages in `packages.txt`. The settings are in the header at the top of this README.
+1. Push this repository to GitHub.
+2. On [render.com](https://render.com), go to **New → Web Service**, connect the repository, and choose **Docker** as the language and **Free** as the instance type.
+3. Under **Advanced**, set the health check path to `/healthz`, then click **Create Web Service**.
+4. When the build finishes, open the `https://<name>.onrender.com` URL Render shows.
 
-1. Create a new Space: choose the **Gradio** SDK, the **Blank** template and **CPU basic (free)** hardware.
-2. Install Git LFS (`brew install git-lfs && git lfs install`) and move the binary files to it: `git lfs migrate import --include="*.joblib,*.png" --everything`. Hugging Face rejects plain binary files.
-3. Push this repository to the Space: `git push --force https://huggingface.co/spaces/<you>/flowtwin main`. Log in with a **Write** access token as the password.
-4. In *Settings → Variables*, set `COOKIE_SECURE=true`. The Space page embeds the app in an iframe, so the session cookie must be `SameSite=None; Secure`. Browsers that block third-party cookies still work on the direct `https://<you>-flowtwin.hf.space` URL.
+Free instances sleep after 15 minutes without visits, so the first request after a pause takes about a minute. Sessions are lost when that happens, which matches the zero-retention design. In local measurements the app uses about 350 MB of RAM with the P2P sample loaded, which fits the 512 MB free tier. Use a larger instance for big uploads.
 
-### Render
-
-1. **New → Web Service**, connect the repository, and choose the **Docker** runtime.
-2. Leave the start command empty: the Dockerfile's `CMD` reads Render's `PORT`.
-3. Set the health check path to `/healthz`.
-
-Free instances sleep when idle, so the first request after a pause takes about 30 s. In local measurements the app uses about 350 MB of RAM with the P2P sample loaded, which fits the 512 MB free tier with little headroom. Use a larger instance for big logs.
+**Why not serverless hosts such as Vercel?** Sessions live in the memory of one long-running process. Serverless functions spread requests across short-lived instances, so a session would vanish between clicks. They also can't install Graphviz or Pango.
 
 ## Sample data
 
@@ -176,7 +152,7 @@ Four ready-made datasets are generated reproducibly by `scripts/generate_sample_
 
 | Dataset | Cases | Highlights |
 |---|---:|---|
-| Purchase-to-Pay (CSV + XES) | 2,000 (+200 open) | Approval bottleneck, price/quantity rework, maverick buying, slow vendors and region, month-end peaks |
+| Purchase-to-Pay (CSV + XES) | 2,000 | Approval bottleneck, price/quantity rework, maverick buying, slow vendors and region, month-end peaks |
 | Order-to-Cash | 1,500 | Slow credit analyst, late carrier, slow wholesale payments |
 | Invoice processing | 1,000 | Slow department approvals, clarification loops |
 
@@ -192,13 +168,11 @@ Running FlowTwin on `purchase_to_pay.csv` (2,000 purchase orders, 2024) produces
 * **Segments:** vendors **V-104 and V-117** take 8.8 days longer than average and breach SLA 48% of the time. Region **East** takes 5 days longer. Orders above **₹5.5L** take 4.9 days longer and breach SLA 40% of the time, compared with 22% for the rest.
 * **Seasonality:** orders raised in the last 5 days of a month (29% of volume) take **24% longer**.
 * **Conformance:** fitness is **97%** against the reference process, and 70% of orders follow it exactly.
-* **Prediction:** the pre-trained model ranks the 200 open orders by risk (AUC ≈ 0.75). The riskiest come with reasons such as *already open 33 days, vendor V-104*.
 * **What-if:** in the simulator, automating *Approve Payment* cuts the average cycle time by about **19%**. Growing volume by 20% with the same teams raises the cycle time by about 13%, because queues build up.
 
-## Modelling notes
+## Simulation notes
 
-* **Prediction:** the training rows are *prefixes* of completed cases (each case as it looked after each event), so the model sees the same partial information it gets for open cases. The train/test split is by case, so no case leaks between the two. The SHAP values are XGBoost's native TreeSHAP (`pred_contribs=True`), the same values the `shap` package's TreeExplainer computes, without that dependency.
-* **Simulation:** cases arrive as a Poisson process at the observed rate. Routing follows the observed directly-follows probabilities, and step durations are resampled from the observed hand-off times. Team capacity comes from Little's law, so the simulated baseline matches the observed cycle time (within ±15%, checked in the tests). Baseline and scenario use common random numbers, so differences come from the change, not from chance.
+Cases arrive as a Poisson process at the observed rate. Routing follows the observed directly-follows probabilities, and step durations are resampled from the observed hand-off times. Team capacity comes from Little's law, so the simulated baseline matches the observed cycle time (within ±15%, checked in the tests). Baseline and scenario use common random numbers, so differences come from the change, not from chance.
 
 ## License note
 

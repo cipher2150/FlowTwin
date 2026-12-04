@@ -52,7 +52,6 @@ def test_upload_mapping_flow(client, tmp_path):
     r = client.post("/mapping", data={**form, "timestamp": "When"})
     assert r.headers["HX-Redirect"] == "/dashboard"
     assert_tabs_work(client)  # tiny single-variant log: every tab degrades gracefully
-    assert "Not enough data" in client.get("/tab/predictions").text
 
 
 def test_upload_rejects_bad_files(client, tmp_path):
