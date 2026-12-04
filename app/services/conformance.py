@@ -53,7 +53,7 @@ def fitness(df: pd.DataFrame, ref: dict) -> dict:
     log_fitness = (0.5 * (1 - tot["missing_tokens"] / max(tot["consumed_tokens"], 1))
                    + 0.5 * (1 - tot["remaining_tokens"] / max(tot["produced_tokens"], 1)))
     fit_variant = dict(zip(counts.index, (d["trace_is_fit"] for d in diag), strict=True))
-    unfit = variants.index[~variants.map(fit_variant)]
+    unfit = variants.index[~variants.map(fit_variant.__getitem__).astype(bool)]
     return {"fitness": float(log_fitness), "fit_share": float(1 - len(unfit) / len(variants)),
             "unfit_cases": list(unfit)}
 

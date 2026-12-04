@@ -8,7 +8,7 @@ built-in TreeSHAP (pred_contribs=True), identical to the `shap` package's TreeEx
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -70,7 +70,7 @@ def train(df: pd.DataFrame, cases: pd.DataFrame, source: str, seed: int = 42) ->
     features = [c for c in feats.columns if c in BASE_FEATURES or c in categorical or c in numeric or c == "sla_days"]
     cat_cols = ["last_activity", *[c for c in categorical if c in features]]
     model = {"features": features, "categories": {c: sorted(feats[c].dropna().astype(str).unique()) for c in cat_cols},
-             "source": source, "trained_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")}
+             "source": source, "trained_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
     X = _encode(feats, model)
 
     rng = np.random.default_rng(seed)

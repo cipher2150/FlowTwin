@@ -5,7 +5,6 @@ colorFrom: green
 colorTo: gray
 sdk: gradio
 sdk_version: 6.33.0
-python_version: "3.11"
 app_file: space.py
 pinned: false
 ---
@@ -114,7 +113,7 @@ For conformance, the bundled samples come with a reference model in `data/refere
 
 ## Run locally
 
-Requires Python 3.11+ and Graphviz. Pango is only needed for PDF export.
+Requires Python 3.10+ and Graphviz. Pango is only needed for PDF export.
 
 ```bash
 # macOS:  brew install graphviz pango
