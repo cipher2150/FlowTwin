@@ -1,0 +1,35 @@
+{% from "macros.html" import card, section_title %}
+<div class="space-y-6">
+  {% call card() %}
+    {{ section_title("Check the column mapping", "We guessed which columns hold the case ID, activity, timestamp and resource. Correct any that are wrong.") }}
+    <form id="mapping-form" class="mt-4" hx-post="/mapping" hx-target="#mapping" hx-indicator="#topbar">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" hx-post="/mapping/check" hx-trigger="change" hx-target="#quality" hx-include="#mapping-form">
+        {% for role, label in roles.items() %}
+        <div>
+          <label for="map-{{ role }}" class="block text-sm font-medium text-slate-700">{{ label|capitalize }}{% if role in required %} <span class="text-red-600" aria-hidden="true">*</span>{% else %} <span class="text-slate-400">(optional)</span>{% endif %}</label>
+          <select id="map-{{ role }}" name="{{ role }}" class="mt-1 w-full rounded-xl border-slate-300 bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600" {% if role in required %}aria-required="true"{% endif %}>
+            <option value="">{% if role in required %}Choose a column…{% else %}No resource column{% endif %}</option>
+            {% for col in columns %}<option value="{{ col }}" {% if mapping.get(role) == col %}selected{% endif %}>{{ col }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endfor %}
+      </div>
+      <div id="quality" class="mt-5">{% include "partials/quality.html" %}</div>
+      <button type="submit" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-200">
+        <i data-lucide="sparkles" class="h-4 w-4" aria-hidden="true"></i> Analyse my process
+      </button>
+    </form>
+  {% endcall %}
+
+  {% call card() %}
+    {{ section_title("Preview", "First 10 rows of " ~ file_name) }}
+    <div class="mt-4 overflow-x-auto">
+      <table class="min-w-full text-left text-xs">
+        <thead class="border-b border-slate-200 text-slate-500"><tr>{% for c in preview_cols %}<th scope="col" class="whitespace-nowrap px-3 py-2 font-medium">{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for row in preview_rows %}<tr>{% for v in row %}<td class="whitespace-nowrap px-3 py-1.5 text-slate-700">{{ v }}</td>{% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endcall %}
+</div>

@@ -1,0 +1,18 @@
+[project]
+name = "flowtwin"
+version = "1.0.0"
+description = "Self-service mini digital process twin: process mining, conformance, SLA prediction and what-if simulation"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning", "ignore::FutureWarning"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001"]  # the ₹ and → characters in user-facing strings are intentional

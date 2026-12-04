@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="mx-auto max-w-5xl px-4 pb-10 pt-16 text-center sm:px-6 sm:pt-24">
+  <span class="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
+    <i data-lucide="sparkles" class="h-3.5 w-3.5" aria-hidden="true"></i> A mini digital twin of your process
+  </span>
+  <h1 class="mt-5 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">See where your process really loses time and money.</h1>
+  <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
+    Upload an event log from procurement, order-to-cash or finance. FlowTwin maps the real process, finds bottlenecks and rule breaks,
+    predicts which open cases will miss their SLA and simulates the fix, all explained in plain business language.
+  </p>
+  <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+    <a href="/upload" class="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-200">
+      <i data-lucide="upload" class="h-5 w-5" aria-hidden="true"></i> Upload your event log
+    </a>
+    <details class="group relative">
+      <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-800 shadow-sm transition hover:border-teal-600 hover:text-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100">
+        <i data-lucide="play-circle" class="h-5 w-5" aria-hidden="true"></i> Try with sample data
+        <i data-lucide="chevron-down" class="h-4 w-4 transition group-open:rotate-180" aria-hidden="true"></i>
+      </summary>
+      <div class="absolute left-1/2 z-20 mt-2 w-80 -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-2 text-left shadow-lg">
+        {% for key, s in samples.items() %}
+        <form method="post" action="/sample/{{ key }}" class="sample-form">
+          <button type="submit" class="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-teal-50 focus:bg-teal-50 focus:outline-none">
+            <span class="block font-medium text-slate-900">{{ s.title }}</span>
+            <span class="block text-xs text-slate-500">{{ s.description }}</span>
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+    </details>
+  </div>
+  <p class="mt-4 text-xs text-slate-500">CSV or XES · up to {{ max_upload_mb }} MB · no sign-up · deleted after {{ ttl_minutes }} minutes</p>
+</section>
+
+<section class="mx-auto grid max-w-6xl gap-5 px-4 pb-20 sm:px-6 md:grid-cols-3">
+  {% for icon, title, text in [
+      ("git-branch", "Discover the real process", "An automatic process map from your data, with bottleneck hand-offs in red, rework loops and every variant."),
+      ("shield-alert", "Catch rule breaks", "Conformance checks against the ideal process and your business rules, such as paying before goods are received."),
+      ("activity", "Predict & simulate", "Flag open cases likely to breach their SLA and explain why. Then test what-if scenarios before changing anything."),
+  ] %}
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50"><i data-lucide="{{ icon }}" class="h-5 w-5 text-teal-700" aria-hidden="true"></i></div>
+    <h2 class="mt-4 font-semibold text-slate-900">{{ title }}</h2>
+    <p class="mt-1 text-sm text-slate-600">{{ text }}</p>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

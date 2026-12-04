@@ -1,0 +1,24 @@
+{% if not events %}
+<p class="text-sm text-slate-500">Case {{ case_id }} was not found in this log.</p>
+{% else %}
+<div class="flex flex-wrap items-baseline justify-between gap-2">
+  <h3 class="font-mono text-lg font-semibold text-slate-900">{{ case_id }}</h3>
+  <span class="text-sm text-slate-600">{{ case.cycle_days|days }} total · SLA {{ case.sla_days|round(1) }} days ·
+    {% if case.breached %}<span class="font-medium text-red-600">late</span>{% else %}<span class="font-medium text-green-700">on time</span>{% endif %}</span>
+</div>
+{% if rules %}
+<ul class="mt-3 space-y-1">{% for r in rules %}<li class="flex gap-2 rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-800"><i data-lucide="shield-alert" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></i>Breaks rule: {{ r }}</li>{% endfor %}</ul>
+{% endif %}
+<ol class="relative mt-5 space-y-4 border-l-2 border-teal-100 pl-6">
+  {% for e in events %}
+  <li class="relative">
+    <span class="absolute -left-[31px] top-1 h-3 w-3 rounded-full border-2 border-white bg-teal-600 ring-2 ring-teal-100"></span>
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <span class="font-medium text-slate-900">{{ e.activity }}</span>
+      <time class="text-xs text-slate-500">{{ e.timestamp.strftime("%a %d %b %Y, %H:%M") }}</time>
+    </div>
+    <div class="text-xs text-slate-500">{{ e.resource }}{% if not loop.first %} · <span class="{{ 'font-medium text-red-600' if e.gap > 3 else '' }}">waited {{ e.gap|days }}</span>{% endif %}</div>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}

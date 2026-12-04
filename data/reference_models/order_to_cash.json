@@ -1,0 +1,66 @@
+{
+  "dataset": "order_to_cash",
+  "name": "Order-to-Cash",
+  "happy_path": [
+    "Receive Order",
+    "Credit Check",
+    "Confirm Order",
+    "Pick",
+    "Pack",
+    "Ship",
+    "Invoice Customer",
+    "Receive Payment"
+  ],
+  "allowed_paths": [
+    [
+      "Receive Order",
+      "Credit Check",
+      "Confirm Order",
+      "Pick",
+      "Pack",
+      "Ship",
+      "Invoice Customer",
+      "Receive Payment"
+    ],
+    [
+      "Receive Order",
+      "Credit Check",
+      "Manager Credit Approval",
+      "Confirm Order",
+      "Pick",
+      "Pack",
+      "Ship",
+      "Invoice Customer",
+      "Receive Payment"
+    ]
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "type": "mandatory",
+      "activity": "Credit Check",
+      "description": "Every order must pass a credit check"
+    },
+    {
+      "id": "R2",
+      "type": "precedence",
+      "first": "Credit Check",
+      "then": "Ship",
+      "description": "Credit must be checked before shipping"
+    },
+    {
+      "id": "R3",
+      "type": "precedence",
+      "first": "Ship",
+      "then": "Invoice Customer",
+      "description": "Customers are invoiced only after shipping"
+    },
+    {
+      "id": "R4",
+      "type": "value_approval",
+      "activity": "Manager Credit Approval",
+      "min_order_value": 500000,
+      "description": "Orders above ₹5L need manager credit approval"
+    }
+  ]
+}

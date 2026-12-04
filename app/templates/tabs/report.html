@@ -1,0 +1,23 @@
+{% from "macros.html" import card, section_title %}
+{% call card() %}
+  <div class="flex flex-col items-start gap-6 md:flex-row md:items-center">
+    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-50"><i data-lucide="file-text" class="h-7 w-7 text-teal-700" aria-hidden="true"></i></div>
+    <div class="flex-1">
+      {{ section_title("Executive report", "Key KPIs, the process map, the top " ~ insights|length ~ " insights with recommendations, and compliance results, ready to share.") }}
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="/report.pdf" class="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-200">
+        <i data-lucide="download" class="h-4 w-4" aria-hidden="true"></i> Download PDF
+      </a>
+      <a href="/report.html?download=1" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-800 hover:border-teal-600 hover:text-teal-800">
+        <i data-lucide="code" class="h-4 w-4" aria-hidden="true"></i> Download HTML
+      </a>
+      <a href="/report.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 font-medium text-teal-800 hover:bg-teal-50">
+        <i data-lucide="external-link" class="h-4 w-4" aria-hidden="true"></i> Preview
+      </a>
+    </div>
+  </div>
+{% endcall %}
+<div class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <iframe src="/report.html" title="Report preview" class="h-[900px] w-full" loading="lazy"></iframe>
+</div>

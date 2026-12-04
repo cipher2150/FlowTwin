@@ -1,0 +1,53 @@
+{
+  "dataset": "invoice_processing",
+  "name": "Invoice Processing",
+  "happy_path": [
+    "Receive Invoice",
+    "Scan Invoice",
+    "Validate Invoice",
+    "Approve Invoice",
+    "Post Invoice",
+    "Pay Invoice"
+  ],
+  "allowed_paths": [
+    [
+      "Receive Invoice",
+      "Scan Invoice",
+      "Validate Invoice",
+      "Approve Invoice",
+      "Post Invoice",
+      "Pay Invoice"
+    ],
+    [
+      "Receive Invoice",
+      "Scan Invoice",
+      "Validate Invoice",
+      "Approve Invoice",
+      "Second Approval",
+      "Post Invoice",
+      "Pay Invoice"
+    ]
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "type": "mandatory",
+      "activity": "Approve Invoice",
+      "description": "Every invoice must be approved"
+    },
+    {
+      "id": "R2",
+      "type": "precedence",
+      "first": "Approve Invoice",
+      "then": "Pay Invoice",
+      "description": "Invoices are paid only after approval"
+    },
+    {
+      "id": "R3",
+      "type": "value_approval",
+      "activity": "Second Approval",
+      "min_order_value": 500000,
+      "description": "Invoices above ₹5L need a second approval"
+    }
+  ]
+}

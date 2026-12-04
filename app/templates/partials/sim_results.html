@@ -1,0 +1,22 @@
+{% from "macros.html" import card, section_title, chart, caption %}
+{% call card() %}
+  {{ section_title("Baseline vs scenario") }}
+  <table class="mt-4 min-w-full text-left text-sm">
+    <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500"><tr><th scope="col" class="py-2">Metric</th><th scope="col" class="py-2 text-right">Today</th><th scope="col" class="py-2 text-right">Scenario</th><th scope="col" class="py-2 text-right">Change</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for r in rows %}
+      <tr>
+        <td class="py-2 text-slate-700">{{ r.label }}</td>
+        <td class="py-2 text-right tabular-nums">{{ r.base|days if r.unit == "days" else "%.1f/day"|format(r.base) }}</td>
+        <td class="py-2 text-right tabular-nums font-medium">{{ r.scenario|days if r.unit == "days" else "%.1f/day"|format(r.scenario) }}</td>
+        <td class="py-2 text-right tabular-nums font-semibold {{ {'good': 'text-green-700', 'bad': 'text-red-600'}.get(r.tone, 'text-slate-500') }}">{{ "%+.1f%%"|format(r.change * 100) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ caption(summary) }}
+{% endcall %}
+{% call card("mt-4") %}
+  {{ section_title("Resource utilisation", "Share of team capacity in use. Above the red line the queue grows without limit.") }}
+  {{ chart(util_chart, "Utilisation per step, baseline vs scenario", 320) }}
+{% endcall %}

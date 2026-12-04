@@ -1,0 +1,72 @@
+{% from "macros.html" import card, section_title, chart, caption %}
+<div class="grid gap-4 lg:grid-cols-2">
+  {% call card("lg:col-span-2") %}
+    {{ section_title("Process variants", "Each variant is a distinct path through the process. The top 15 are shown.") }}
+    <div class="mt-4 overflow-x-auto">
+      <table class="min-w-full text-left text-sm">
+        <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+          <tr><th scope="col" class="px-3 py-2">#</th><th scope="col" class="px-3 py-2">Path</th><th scope="col" class="px-3 py-2 text-right">Cases</th>
+              <th scope="col" class="px-3 py-2">Share</th><th scope="col" class="px-3 py-2 text-right">Avg duration</th><th scope="col" class="px-3 py-2 text-right">SLA breach</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for v in variants.itertuples() %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 text-slate-400">{{ loop.index }}</td>
+            <td class="max-w-xl px-3 py-2 text-xs text-slate-700">{{ v.label }}</td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ "{:,}".format(v.cases) }}</td>
+            <td class="px-3 py-2"><div class="flex items-center gap-2"><div class="h-1.5 w-20 rounded-full bg-slate-100"><div class="h-full rounded-full bg-teal-600" style="width: {{ (v.share * 100)|round(1) }}%"></div></div><span class="tabular-nums text-xs">{{ v.share|pct(1) }}</span></div></td>
+            <td class="px-3 py-2 text-right tabular-nums {% if v.avg_cycle > avg_cycle * 1.15 %}font-medium text-red-600{% endif %}">{{ v.avg_cycle|days }}</td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ v.breach_rate|pct }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endcall %}
+
+  {% call card() %}
+    {{ section_title("Where time is lost", "Total waiting time per hand-off, in case-days") }}
+    {{ chart(wait_chart, "Waiting time per hand-off") }}
+    {{ caption(wait_caption) }}
+  {% endcall %}
+
+  {% call card() %}
+    {{ section_title("Rework loops", "Steps that had to be done more than once") }}
+    {% if rework|length %}
+    <table class="mt-4 min-w-full text-left text-sm">
+      <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500"><tr><th scope="col" class="px-3 py-2">Repeated step</th><th scope="col" class="px-3 py-2 text-right">Cases</th><th scope="col" class="px-3 py-2 text-right">Share</th><th scope="col" class="px-3 py-2 text-right">Extra time</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for r in rework.itertuples() %}<tr><td class="px-3 py-2">{{ r.activity }}</td><td class="px-3 py-2 text-right tabular-nums">{{ "{:,}".format(r.cases) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ r.share|pct(1) }}</td><td class="px-3 py-2 text-right tabular-nums text-red-600">+{{ r.extra_days|days }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% set r = rework.iloc[0] %}
+    {{ caption("Every repeat of '%s' adds about %s to a case. Fixing why it is redone gives that time back."|format(r.activity, r.extra_days|days)) }}
+    {% else %}
+    <p class="mt-4 text-sm text-slate-500">No step is ever repeated within a case. Nice!</p>
+    {% endif %}
+  {% endcall %}
+
+  {% call card() %}
+    {{ section_title("Resource performance", "Average time from hand-off until the resource completes their step") }}
+    <table class="mt-4 min-w-full text-left text-sm">
+      <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500"><tr><th scope="col" class="px-3 py-2">Resource</th><th scope="col" class="px-3 py-2">Main step</th><th scope="col" class="px-3 py-2 text-right">Events</th><th scope="col" class="px-3 py-2 text-right">Avg time</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for r in resources.itertuples() %}<tr><td class="px-3 py-2 font-medium">{{ r.resource }}</td><td class="px-3 py-2 text-xs text-slate-600">{{ r.main_activity }}</td><td class="px-3 py-2 text-right tabular-nums">{{ "{:,}".format(r.events) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ r.avg_days|days }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% if resources|length %}{{ caption("%s is the slowest: work waits %s on average before they complete it."|format(resources.iloc[0].resource, resources.iloc[0].avg_days|days)) }}{% endif %}
+  {% endcall %}
+
+  {% for col, stats in segments.items() %}
+  {% call card() %}
+    {{ section_title(col|replace("_", " ")|capitalize ~ " performance", "Average cycle time and SLA breach rate, slowest first") }}
+    <table class="mt-4 min-w-full text-left text-sm">
+      <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500"><tr><th scope="col" class="px-3 py-2">{{ col|replace("_", " ")|capitalize }}</th><th scope="col" class="px-3 py-2 text-right">Cases</th><th scope="col" class="px-3 py-2 text-right">Avg cycle</th><th scope="col" class="px-3 py-2 text-right">SLA breach</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for r in stats.itertuples() %}<tr><td class="px-3 py-2 font-medium">{{ r.value }}</td><td class="px-3 py-2 text-right tabular-nums">{{ "{:,}".format(r.cases) }}</td><td class="px-3 py-2 text-right tabular-nums {% if r.avg_cycle > avg_cycle * 1.15 %}font-medium text-red-600{% endif %}">{{ r.avg_cycle|days }}</td><td class="px-3 py-2 text-right tabular-nums">{{ r.breach_rate|pct }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% if stats|length %}{{ caption("%s '%s' is the slowest at %s on average, versus %s overall."|format(col|replace("_", " ")|capitalize, stats.iloc[0].value, stats.iloc[0].avg_cycle|days, avg_cycle|days)) }}{% endif %}
+  {% endcall %}
+  {% endfor %}
+</div>

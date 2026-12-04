@@ -1,0 +1,23 @@
+/* Top progress bar while any request is in flight. */
+#topbar { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 60; background: #0f766e; transform: scaleX(0); transform-origin: left; }
+body:has(.htmx-request) #topbar, body.loading #topbar { animation: progress 1.6s ease-in-out infinite; }
+@keyframes progress { 0% { transform: scaleX(0); } 60% { transform: scaleX(.8); } 100% { transform: scaleX(1); opacity: 0; } }
+
+/* Skeleton loader: shown only while a tab is loading. */
+.skeleton-wrap { display: none; }
+.skeleton-wrap.htmx-request { display: block; }
+.skeleton-wrap.htmx-request + #panel { display: none; }
+.skeleton { border-radius: 1rem; background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.htmx-indicator { opacity: 0; transition: opacity .2s; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
+
+.toast { animation: toast-in .25s ease-out; }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } }
+
+.process-map svg { display: block; }
+#panel { animation: fade .25s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

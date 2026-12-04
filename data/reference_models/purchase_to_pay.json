@@ -1,0 +1,72 @@
+{
+  "dataset": "purchase_to_pay",
+  "name": "Purchase-to-Pay",
+  "happy_path": [
+    "Create Purchase Requisition",
+    "Approve Requisition",
+    "Create Purchase Order",
+    "Approve PO",
+    "Send PO to Vendor",
+    "Record Goods Receipt",
+    "Receive Invoice",
+    "Match Invoice",
+    "Approve Payment",
+    "Pay Invoice"
+  ],
+  "allowed_paths": [
+    [
+      "Create Purchase Requisition",
+      "Approve Requisition",
+      "Create Purchase Order",
+      "Approve PO",
+      "Send PO to Vendor",
+      "Record Goods Receipt",
+      "Receive Invoice",
+      "Match Invoice",
+      "Approve Payment",
+      "Pay Invoice"
+    ],
+    [
+      "Create Purchase Requisition",
+      "Approve Requisition",
+      "Create Purchase Order",
+      "Approve PO",
+      "Senior Approval",
+      "Send PO to Vendor",
+      "Record Goods Receipt",
+      "Receive Invoice",
+      "Match Invoice",
+      "Approve Payment",
+      "Pay Invoice"
+    ]
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "type": "mandatory",
+      "activity": "Approve PO",
+      "description": "Every purchase order must be approved"
+    },
+    {
+      "id": "R2",
+      "type": "precedence",
+      "first": "Record Goods Receipt",
+      "then": "Pay Invoice",
+      "description": "Goods must be received before the invoice is paid"
+    },
+    {
+      "id": "R3",
+      "type": "precedence",
+      "first": "Match Invoice",
+      "then": "Pay Invoice",
+      "description": "The 3-way match must happen before payment"
+    },
+    {
+      "id": "R4",
+      "type": "value_approval",
+      "activity": "Senior Approval",
+      "min_order_value": 500000,
+      "description": "Orders above ₹5L need senior approval"
+    }
+  ]
+}

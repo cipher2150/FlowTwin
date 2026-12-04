@@ -1,0 +1,63 @@
+{% from "macros.html" import card, section_title, chart, caption, case_link, empty %}
+<div class="grid gap-4 lg:grid-cols-3">
+  {% call card() %}
+    {{ section_title("Fitness", "How well the real cases fit the reference process (100% = perfect)") }}
+    {{ chart(gauge, "Fitness score gauge", 220) }}
+    <p class="text-center text-sm text-slate-600"><strong class="text-slate-900">{{ fit.fit_share|pct }}</strong> of cases follow the reference exactly</p>
+    {{ caption(fit_caption) }}
+  {% endcall %}
+  {% call card("lg:col-span-2") %}
+    {{ section_title("Reference process: " ~ ref.name, "The ideal (happy) path the log is checked against") }}
+    {% if ref.derived %}
+    <p class="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">No reference model was provided for this log, so its most common path is treated as the ideal. No business rules are checked.</p>
+    {% endif %}
+    <ol class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+      {% for step in ref.happy_path %}
+      <li class="flex items-center gap-2"><span class="rounded-lg bg-teal-50 px-2.5 py-1 font-medium text-teal-900">{{ step }}</span>{% if not loop.last %}<i data-lucide="arrow-right" class="h-3.5 w-3.5 text-slate-400" aria-hidden="true"></i>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% if ref.allowed_paths|length > 1 %}<p class="mt-3 text-xs text-slate-500">Also allowed: {% for p in ref.allowed_paths[1:] %}{% for a in p if a not in ref.happy_path %}'{{ a }}'{% endfor %}{% if not loop.last %}, {% endif %}{% endfor %} where required.</p>{% endif %}
+  {% endcall %}
+
+  {% call card("lg:col-span-3") %}
+    {{ section_title("Business rule checks", "Each rule from the reference model and the cases that break it. Click a case to see its timeline.") }}
+    {% if rules %}
+    <div class="mt-4 divide-y divide-slate-100">
+      {% for r in rules %}
+      <details class="group py-3" {% if loop.first and r.count %}open{% endif %}>
+        <summary class="flex cursor-pointer list-none flex-wrap items-center gap-3">
+          <i data-lucide="{{ 'shield-alert' if r.count else 'shield-check' }}" class="h-5 w-5 {{ 'text-red-600' if r.count else 'text-green-600' }}" aria-hidden="true"></i>
+          <span class="font-medium text-slate-900">{{ r.description }}</span>
+          <span class="ml-auto text-sm {{ 'font-semibold text-red-600' if r.count else 'text-green-700' }}">{% if r.count %}{{ "{:,}".format(r.count) }} cases ({{ r.share|pct(1) }}){% else %}No violations{% endif %}</span>
+          {% if r.count %}<i data-lucide="chevron-down" class="h-4 w-4 text-slate-400 transition group-open:rotate-180" aria-hidden="true"></i>{% endif %}
+        </summary>
+        {% if r.count %}<div class="mt-3 flex flex-wrap gap-1.5">{% for c in r.case_ids %}{{ case_link(c) }}{% endfor %}{% if r.count > r.case_ids|length %}<span class="text-xs text-slate-500">+{{ r.count - r.case_ids|length }} more</span>{% endif %}</div>{% endif %}
+      </details>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ empty("list-checks", "No business rules", "Rules are checked when a reference model is available, as for the bundled sample datasets.") }}
+    {% endif %}
+  {% endcall %}
+
+  {% call card("lg:col-span-3") %}
+    {{ section_title("Deviation types", "How cases differ from the reference process") }}
+    {% if deviations %}
+    <div class="mt-4 divide-y divide-slate-100">
+      {% for d in deviations %}
+      <details class="group py-3">
+        <summary class="flex cursor-pointer list-none flex-wrap items-center gap-3">
+          <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">{{ d.kind }}</span>
+          <span class="font-medium text-slate-900">{{ d.activity or "Steps happen in a different order" }}</span>
+          <span class="ml-auto text-sm text-slate-600">{{ "{:,}".format(d.count) }} cases ({{ d.share|pct(1) }})</span>
+          <i data-lucide="chevron-down" class="h-4 w-4 text-slate-400 transition group-open:rotate-180" aria-hidden="true"></i>
+        </summary>
+        <div class="mt-3 flex flex-wrap gap-1.5">{% for c in d.case_ids %}{{ case_link(c) }}{% endfor %}{% if d.count > d.case_ids|length %}<span class="text-xs text-slate-500">+{{ d.count - d.case_ids|length }} more</span>{% endif %}</div>
+      </details>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ empty("badge-check", "Fully conformant", "Every case follows the reference process.") }}
+    {% endif %}
+  {% endcall %}
+</div>

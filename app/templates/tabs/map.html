@@ -1,0 +1,25 @@
+{% from "macros.html" import card, section_title %}
+{% call card() %}
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    {{ section_title("Process map", "Discovered from your event log. Scroll to zoom, drag to pan.") }}
+    <form id="map-controls" class="flex flex-wrap items-end gap-5" hx-get="/map" hx-target="#map-view" hx-trigger="change" hx-indicator="#topbar">
+      <fieldset>
+        <legend class="text-xs font-medium text-slate-500">Edge labels</legend>
+        <div class="mt-1 inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-sm">
+          {% for value, label in [("frequency", "Frequency"), ("performance", "Avg duration")] %}
+          <label class="cursor-pointer">
+            <input type="radio" name="mode" value="{{ value }}" class="peer sr-only" {% if mode == value %}checked{% endif %}>
+            <span class="block rounded-lg px-3 py-1.5 text-slate-600 peer-checked:bg-white peer-checked:text-teal-800 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600">{{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="w-56">
+        <label for="map-pct" class="text-xs font-medium text-slate-500">Show variants covering <output id="map-pct-out">{{ pct }}</output>% of cases</label>
+        <input id="map-pct" name="pct" type="range" min="10" max="100" step="5" value="{{ pct }}" class="mt-2 w-full accent-teal-700"
+               oninput="document.getElementById('map-pct-out').value = this.value">
+      </div>
+    </form>
+  </div>
+  <div id="map-view" class="mt-4">{% include "partials/map_view.html" %}</div>
+{% endcall %}

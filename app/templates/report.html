@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FlowTwin report: {{ name }}</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; @bottom-right { content: "FlowTwin · page " counter(page); font-family: Inter, Helvetica, Arial, sans-serif; font-size: 8pt; color: #64748b; } }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, "Helvetica Neue", Arial, sans-serif; color: #1e293b; font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 24px; }
+  header { border-bottom: 3px solid #0f766e; padding-bottom: 12px; margin-bottom: 18px; }
+  .brand { color: #0f766e; font-weight: 700; letter-spacing: .02em; font-size: 9pt; text-transform: uppercase; }
+  h1 { font-size: 20pt; margin: 4px 0 2px; }
+  h2 { font-size: 13pt; margin: 22px 0 8px; color: #0f172a; border-left: 4px solid #0f766e; padding-left: 8px; }
+  .muted { color: #64748b; font-size: 9pt; }
+  .kpis { display: flex; flex-wrap: wrap; gap: 8px; }
+  .kpi { flex: 1 1 120px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; }
+  .kpi .label { font-size: 8pt; text-transform: uppercase; color: #64748b; letter-spacing: .04em; }
+  .kpi .value { font-size: 15pt; font-weight: 700; }
+  .risk { color: #dc2626; } .ok { color: #15803d; }
+  .insight { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; page-break-inside: avoid; }
+  .insight .title { font-weight: 700; }
+  .tag { display: inline-block; font-size: 7.5pt; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
+  .tag.risk { background: #fee2e2; color: #b91c1c; } .tag.warning { background: #fef3c7; color: #92400e; } .tag.info { background: #f1f5f9; color: #334155; }
+  .rec { color: #115e59; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th { text-align: left; color: #64748b; font-weight: 600; border-bottom: 1px solid #cbd5e1; padding: 5px 6px; }
+  td { border-bottom: 1px solid #f1f5f9; padding: 5px 6px; vertical-align: top; }
+  .num { text-align: right; white-space: nowrap; }
+  .map { text-align: center; page-break-inside: avoid; }
+  .map img { max-width: 100%; max-height: 210mm; }
+  ol.recs li { margin-bottom: 4px; }
+  footer { margin-top: 24px; font-size: 8pt; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">FlowTwin · Process insight report</div>
+    <h1>{{ name }}</h1>
+    <div class="muted">Generated {{ generated }} · data from {{ k.first.strftime("%d %b %Y") }} to {{ k.last.strftime("%d %b %Y") }} · {{ "{:,}".format(k.cases) }} cases, {{ "{:,}".format(k.events) }} events</div>
+  </header>
+
+  <h2>Executive summary</h2>
+  <p>Cases take <strong>{{ k.avg_cycle|days }}</strong> on average (median {{ k.median_cycle|days }}).
+     <strong class="{{ 'risk' if k.breach_rate > 0.15 else '' }}">{{ k.breach_rate|pct }}</strong> of cases miss their SLA and
+     {{ k.rework_rate|pct }} need rework. {{ fit.fit_share|pct }} of cases follow the reference process exactly.
+     {% if insights %}The biggest issue: {{ insights[0].text }}{% endif %}</p>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Cases</div><div class="value">{{ "{:,}".format(k.cases) }}</div></div>
+    <div class="kpi"><div class="label">Avg cycle</div><div class="value">{{ k.avg_cycle|days }}</div></div>
+    <div class="kpi"><div class="label">SLA breach</div><div class="value risk">{{ k.breach_rate|pct }}</div></div>
+    <div class="kpi"><div class="label">Rework rate</div><div class="value">{{ k.rework_rate|pct }}</div></div>
+    <div class="kpi"><div class="label">Variants</div><div class="value">{{ k.variants }}</div></div>
+    <div class="kpi"><div class="label">Fitness</div><div class="value {{ 'ok' if fit.fitness > 0.9 else '' }}">{{ fit.fitness|pct }}</div></div>
+  </div>
+  <p class="muted">{{ sla_note }}</p>
+
+  <h2>Key insights</h2>
+  {% for i in insights %}
+  <div class="insight">
+    <div class="title">{{ i.title }} <span class="tag {{ i.severity }}">{{ i.severity }}</span></div>
+    <div>{{ i.text }}</div>
+  </div>
+  {% endfor %}
+
+  <h2>Recommendations</h2>
+  <ol class="recs">{% for i in insights %}<li><strong>{{ i.title }}:</strong> {{ i.recommendation }}</li>{% endfor %}</ol>
+
+  <h2>Process map</h2>
+  <p class="muted">The most common variants, covering 80% of cases. Red arrows are the three hand-offs with the most total waiting time.</p>
+  <div class="map"><img src="{{ map_uri }}" alt="Process map"></div>
+
+  <h2>Top process variants</h2>
+  <table>
+    <tr><th>Path</th><th class="num">Cases</th><th class="num">Share</th><th class="num">Avg duration</th></tr>
+    {% for v in variants.itertuples() %}<tr><td>{{ v.label }}</td><td class="num">{{ "{:,}".format(v.cases) }}</td><td class="num">{{ v.share|pct(1) }}</td><td class="num">{{ v.avg_cycle|days }}</td></tr>{% endfor %}
+  </table>
+
+  <h2>Compliance</h2>
+  {% if rules %}
+  <table>
+    <tr><th>Business rule</th><th class="num">Violating cases</th><th class="num">Share</th></tr>
+    {% for r in rules %}<tr><td>{{ r.description }}</td><td class="num {{ 'risk' if r.count else 'ok' }}">{{ "{:,}".format(r.count) }}</td><td class="num">{{ r.share|pct(1) }}</td></tr>{% endfor %}
+  </table>
+  {% else %}
+  <p>No business rules were defined for this log. Its fitness against the most common path is {{ fit.fitness|pct }}.</p>
+  {% endif %}
+
+  <footer>Generated by FlowTwin. Data was processed in memory and deleted after the session. Figures are computed from the uploaded event log; SLA and simulation assumptions are stated in the app.</footer>
+</div>
+</body>
+</html>

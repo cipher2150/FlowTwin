@@ -1,0 +1,9 @@
+{% from "macros.html" import caption %}
+<div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-500">
+  <span>Showing {{ "{:,}".format(m.cases) }} of {{ "{:,}".format(m.total_cases) }} cases</span>
+  <span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-6 bg-red-600"></span> Top {{ m.bottlenecks|length }} bottleneck hand-offs</span>
+  <span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-6 bg-slate-400"></span> Thicker = more cases</span>
+</div>
+<div class="process-map mt-3 h-[620px] overflow-hidden rounded-xl border border-slate-100 bg-slate-50/60" role="img"
+     aria-label="Process map with {{ m.bottlenecks|length }} bottleneck hand-offs highlighted">{{ m.svg|safe }}</div>
+{{ caption(map_caption) }}

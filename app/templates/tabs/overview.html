@@ -1,0 +1,26 @@
+{% from "macros.html" import card, kpi, section_title, chart, caption, insight_item %}
+<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+  {{ kpi("Cases", "{:,}".format(k.cases), "folder-open", "{:,} events".format(k.events)) }}
+  {{ kpi("Avg cycle time", k.avg_cycle|days, "timer", "start to finish") }}
+  {{ kpi("Median cycle time", k.median_cycle|days, "gauge", "half of cases are faster") }}
+  {{ kpi("SLA breach", k.breach_rate|pct, "alarm-clock", "of cases late", "risk" if k.breach_rate > 0.15 else "warning" if k.breach_rate > 0.05 else "ok") }}
+  {{ kpi("Rework rate", k.rework_rate|pct, "repeat", "cases repeating a step", "warning" if k.rework_rate > 0.1 else "") }}
+  {{ kpi("Variants", "{:,}".format(k.variants), "git-fork", "{} activities".format(k.activities)) }}
+</div>
+<p class="mt-2 text-xs text-slate-500">{{ sla_note }} Data from {{ k.first.strftime("%d %b %Y") }} to {{ k.last.strftime("%d %b %Y") }}.</p>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-5">
+  {% call card("lg:col-span-3") %}
+    {{ section_title("Cases over time", "New cases per week (bars) and their average cycle time (line)") }}
+    {{ chart(volume_chart, "Weekly cases and average cycle time") }}
+    {{ caption(volume_caption) }}
+  {% endcall %}
+  {% call card("lg:col-span-2") %}
+    {{ section_title("Top insights", "Ranked by time lost and risk") }}
+    {% if insights %}
+    <ul class="mt-4 space-y-3">{% for i in insights %}{{ insight_item(i) }}{% endfor %}</ul>
+    {% else %}
+    <p class="mt-4 text-sm text-slate-500">No notable issues found. This process looks healthy.</p>
+    {% endif %}
+  {% endcall %}
+</div>

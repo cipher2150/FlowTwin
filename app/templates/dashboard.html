@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ name }}: FlowTwin{% endblock %}
+{% block head %}
+<script src="/vendor/plotly.min.js" defer></script>
+<script src="https://unpkg.com/svg-pan-zoom@3.6.2/dist/svg-pan-zoom.min.js" defer></script>
+{% endblock %}
+{% block nav %}
+<div class="hidden min-w-0 items-center gap-2 text-sm text-slate-500 md:flex">
+  <i data-lucide="chevron-right" class="h-4 w-4" aria-hidden="true"></i>
+  <i data-lucide="database" class="h-4 w-4 text-teal-700" aria-hidden="true"></i>
+  <span class="truncate font-medium text-slate-800">{{ name }}</span>
+  <span class="truncate">· {{ "{:,}".format(quality.cases) }} cases · {{ "{:,}".format(quality.events) }} events</span>
+</div>
+{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ name }}</h1>
+    <a href="/" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-teal-600 hover:text-teal-800">
+      <i data-lucide="refresh-cw" class="h-4 w-4" aria-hidden="true"></i> Analyse another log
+    </a>
+  </div>
+
+  <nav class="mt-5 overflow-x-auto" aria-label="Dashboard sections">
+    <div role="tablist" id="tabs" class="flex min-w-max gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+      {% for key, label in tabs.items() %}
+      <button role="tab" id="tab-{{ key }}" aria-controls="panel" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}"
+              class="tab rounded-xl px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 aria-selected:bg-teal-700 aria-selected:text-white"
+              hx-get="/tab/{{ key }}" hx-target="#panel" hx-indicator="#skeleton" {% if loop.first %}hx-trigger="click, load"{% endif %}>{{ label }}</button>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <div id="skeleton" class="skeleton-wrap mt-6" aria-hidden="true">
+    <div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">{% for _ in range(6) %}<div class="skeleton h-24"></div>{% endfor %}</div>
+    <div class="mt-4 grid gap-4 lg:grid-cols-3"><div class="skeleton h-72 lg:col-span-2"></div><div class="skeleton h-72"></div></div>
+    <p class="mt-4 text-center text-sm text-slate-500">Crunching your process…</p>
+  </div>
+  <div id="panel" role="tabpanel" aria-live="polite" class="mt-6"></div>
+</div>
+
+<dialog id="case-dialog" class="w-full max-w-2xl rounded-2xl p-0 shadow-xl backdrop:bg-slate-900/40" aria-label="Case timeline">
+  <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+    <h2 class="font-semibold text-slate-900">Case timeline</h2>
+    <form method="dialog"><button class="rounded-lg p-1 text-slate-500 hover:bg-slate-100" aria-label="Close"><i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i></button></form>
+  </div>
+  <div id="case-dialog-body" class="max-h-[70vh] overflow-y-auto p-5"></div>
+</dialog>
+{% endblock %}
