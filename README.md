@@ -1,3 +1,15 @@
+---
+title: FlowTwin
+emoji: 🔁
+colorFrom: green
+colorTo: gray
+sdk: gradio
+sdk_version: 6.33.0
+python_version: "3.11"
+app_file: space.py
+pinned: false
+---
+
 # FlowTwin: a self-service mini Digital Process Twin
 
 **Upload a process event log and get the real process map, where time is lost, where the rules are broken, which open cases will miss their SLA, and what happens if you change something. Everything is explained in plain business language.**
@@ -80,6 +92,8 @@ FlowTwin/
 ├── tests/               # pytest: loader, KPIs, discovery, conformance, prediction, simulation, app
 ├── docs/                # README images
 ├── Dockerfile
+├── space.py             # Hugging Face Space entry point (Gradio SDK runtime)
+├── packages.txt         # system packages the Space installs
 └── requirements.txt
 ```
 
@@ -140,21 +154,13 @@ docker run -e PORT=8000 -p 8000:8000 flowtwin       # PORT is respected
 
 ## Deploy
 
-### Hugging Face Spaces (Docker)
+### Hugging Face Spaces (free, Gradio SDK)
 
-1. Create a new Space and choose **Docker** as the SDK (the blank template).
-2. Add this header to the top of the Space's `README.md`:
-   ```yaml
-   ---
-   title: FlowTwin
-   emoji: 🔁
-   colorFrom: green
-   colorTo: gray
-   sdk: docker
-   app_port: 7860
-   ---
-   ```
-3. Push this repository to the Space (`git push https://huggingface.co/spaces/<you>/flowtwin main`).
+The Space uses the free **Gradio** SDK only as a Python runtime. It runs `space.py`, which starts FlowTwin's FastAPI app on port 7860, and installs the system packages in `packages.txt`. The settings are in the header at the top of this README.
+
+1. Create a new Space: choose the **Gradio** SDK, the **Blank** template and **CPU basic (free)** hardware.
+2. Install Git LFS (`brew install git-lfs && git lfs install`) and move the binary files to it: `git lfs migrate import --include="*.joblib,*.png" --everything`. Hugging Face rejects plain binary files.
+3. Push this repository to the Space: `git push --force https://huggingface.co/spaces/<you>/flowtwin main`. Log in with a **Write** access token as the password.
 4. In *Settings → Variables*, set `COOKIE_SECURE=true`. The Space page embeds the app in an iframe, so the session cookie must be `SameSite=None; Secure`. Browsers that block third-party cookies still work on the direct `https://<you>-flowtwin.hf.space` URL.
 
 ### Render
